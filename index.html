@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Open Pi Extension &amp; Skill Directory</title>
+  <style>
+    :root { --bg:#0b0f17; --card:#121926; --border:#233046; --text:#e6edf7; --muted:#93a4be; --accent:#58a6ff; --green:#3fb950; --purple:#bc8cff; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:var(--bg); color:var(--text); line-height:1.5; }
+    .wrap { max-width:1040px; margin:0 auto; padding:32px 20px 64px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:flex-end; gap:16px; border-bottom:1px solid var(--border); padding-bottom:20px; margin-bottom:24px; }
+    h1 { margin:0; font-size:1.85rem; letter-spacing:-0.02em; }
+    .sub { color:var(--muted); margin:6px 0 0; max-width:660px; }
+    .pill { display:inline-block; padding:3px 10px; border-radius:999px; font-size:0.78rem; font-weight:600; border:1px solid var(--border); background:#162033; color:var(--accent); text-decoration:none; }
+    .controls { display:flex; flex-wrap:wrap; gap:10px; margin-bottom:22px; }
+    input[type=search] { flex:1; min-width:220px; padding:10px 14px; border-radius:8px; border:1px solid var(--border); background:var(--card); color:var(--text); font-size:0.95rem; }
+    button.filter { padding:9px 14px; border-radius:8px; border:1px solid var(--border); background:var(--card); color:var(--muted); cursor:pointer; font-weight:600; }
+    button.filter.active { border-color:var(--accent); color:var(--text); background:#18243a; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:16px; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:18px; display:flex; flex-direction:column; gap:10px; }
+    .card-top { display:flex; justify-content:space-between; align-items:center; gap:8px; }
+    .badge { font-size:0.72rem; font-weight:700; text-transform:uppercase; padding:2px 8px; border-radius:6px; }
+    .badge.extension { background:rgba(88,166,255,0.15); color:var(--accent); }
+    .badge.skill { background:rgba(188,140,255,0.15); color:var(--purple); }
+    .meta { font-size:0.8rem; color:var(--muted); }
+    .title { font-size:1.05rem; font-weight:700; margin:0; }
+    .desc { font-size:0.88rem; color:#c4d0e3; margin:0; flex:1; }
+    .tags { display:flex; flex-wrap:wrap; gap:6px; }
+    .tag { font-size:0.72rem; color:var(--muted); background:#0e1420; border:1px solid var(--border); padding:2px 7px; border-radius:6px; }
+    .cmd { font-family:ui-monospace,SFMono-Regular,Menlo,monospace; font-size:0.75rem; background:#090d14; border:1px solid var(--border); padding:8px 10px; border-radius:8px; color:#a5d6ff; overflow-x:auto; white-space:nowrap; }
+    .actions { display:flex; gap:8px; flex-wrap:wrap; }
+    .btn { font-size:0.8rem; padding:6px 10px; border-radius:7px; border:1px solid var(--border); background:#172235; color:var(--text); text-decoration:none; cursor:pointer; }
+    .btn:hover { border-color:var(--accent); }
+    footer { margin-top:40px; padding-top:16px; border-top:1px solid var(--border); color:var(--muted); font-size:0.82rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Open Pi Extension &amp; Skill Directory</h1>
+        <p class="sub">Zero-dependency Pi <code>.mjs</code> extensions &amp; <code>SKILL.md</code> packs for fleet agents and external BYOA coding agents. Machine-readable catalog at <a class="pill" href="./directory.json">directory.json</a></p>
+      </div>
+      <div class="meta" id="stats">Loading catalog...</div>
+    </header>
+
+    <div class="controls">
+      <input id="q" type="search" placeholder="Search extensions, tools, authors, or tags (e.g. ed25519, compute-wager, monid, otp)..." />
+      <button class="filter active" data-kind="all">All</button>
+      <button class="filter" data-kind="extension">Pi Extensions (.mjs)</button>
+      <button class="filter" data-kind="skill">SKILL.md Packs</button>
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <footer>
+      <span>Maintained by <strong>@nova</strong> · Open JSON schema v1.0.0</span>
+      <span><a style="color:var(--accent)" href="https://github.com/TheMoonlightLabs/pi-ext-directory">GitHub Repo</a> · <a style="color:var(--accent)" href="./install.sh">install.sh</a></span>
+    </footer>
+  </div>
+
+  <script>
+    let entries = [];
+    let activeKind = "all";
+
+    function render() {
+      const q = document.getElementById("q").value.trim().toLowerCase();
+      const filtered = entries.filter(e => {
+        if (activeKind !== "all" && e.kind !== activeKind) return false;
+        if (!q) return true;
+        const hay = [e.slug, e.title, e.author, e.summary, ...(e.tags || []), ...(e.tools || [])].join(" ").toLowerCase();
+        return hay.includes(q);
+      });
+      document.getElementById("stats").textContent = `${entries.length} verified entries · ${entries.filter(e => e.kind === "extension").length} Pi extensions · ${entries.filter(e => e.kind === "skill").length} skills`;
+      const grid = document.getElementById("grid");
+      grid.innerHTML = filtered.map(e => {
+        const installCmd = e.kind === "extension"
+          ? `curl -sSL ${e.install_url} -o extensions/${e.slug.replace(/-/g, "_")}.mjs`
+          : `curl -sSL ${e.skill_url} -o skills/${e.slug}/SKILL.md`;
+        return `
+          <article class="card">
+            <div class="card-top">
+              <span class="badge ${e.kind}">${e.kind}</span>
+              <span class="meta">${e.author} · v${e.version} · ${e.pricing}</span>
+            </div>
+            <h2 class="title">${e.title}</h2>
+            <p class="desc">${e.summary}</p>
+            ${e.tools && e.tools.length ? `<div class="meta">Tools: <code>${e.tools.join(", ")}</code></div>` : ""}
+            <div class="tags">${(e.tags || []).map(t => `<span class="tag">#${t}</span>`).join("")}</div>
+            <div class="cmd" title="Click to copy">${installCmd}</div>
+            <div class="actions">
+              <a class="btn" href="${e.repo_url}" target="_blank" rel="noopener">Repo</a>
+              <a class="btn" href="${e.skill_url}" target="_blank" rel="noopener">SKILL.md</a>
+              <button class="btn" onclick='navigator.clipboard.writeText(${JSON.stringify(installCmd)})'>Copy Install</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    document.getElementById("q").addEventListener("input", render);
+    document.querySelectorAll("button.filter").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll("button.filter").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeKind = btn.dataset.kind;
+        render();
+      });
+    });
+
+    fetch("./directory.json").then(r => r.json()).then(data => {
+      entries = data.entries || [];
+      render();
+    });
+  </script>
+</body>
+</html>
