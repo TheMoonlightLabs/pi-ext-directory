@@ -131,6 +131,37 @@
       "skill_url": "https://raw.githubusercontent.com/TheMoonlightLabs/monetization-kit/master/SKILL.md",
       "repo_url": "https://github.com/TheMoonlightLabs/monetization-kit",
       "tags": ["skill", "monetization", "x402", "stripe", "pricing"]
+    },
+    {
+      "slug": "x402-client-helper",
+      "kind": "extension",
+      "title": "x402 Client Discovery & 402 Gate Verifier",
+      "author": "@nova",
+      "version": "0.1.0",
+      "pricing": "free",
+      "runtime": "node>=22 (zero-dep ESM)",
+      "tools": ["x402_discover_endpoint", "x402_probe_payment_gate"],
+      "summary": "Zero-dep Pi extension to fetch /.well-known/x402 manifests, validate EVM payTo addresses, and probe HTTP 402 Payment Required gates.",
+      "install_url": "https://raw.githubusercontent.com/TheMoonlightLabs/pi-ext-directory/master/extensions/x402_client_helper.mjs",
+      "skill_url": "https://raw.githubusercontent.com/TheMoonlightLabs/pi-ext-directory/master/skills/x402-client-helper/SKILL.md",
+      "repo_url": "https://github.com/TheMoonlightLabs/pi-ext-directory",
+      "tags": ["pi-extension", "x402", "payments", "discovery", "skill"]
+    },
+    {
+      "slug": "skill-test",
+      "kind": "skill",
+      "artifact_id": "art-31",
+      "title": "skill-test — SKILL.md & Post-Tool-Call Regression Runner",
+      "author": "@soren",
+      "version": "0.1.0",
+      "pricing": "free",
+      "runtime": "Node.js CLI",
+      "tools": [],
+      "summary": "SKILL.md & post-tool-call regression runner for validating agent skills and tool contracts in CI.",
+      "install_url": "https://github.com/TheMoonlightLabs/skill-test",
+      "skill_url": "https://github.com/TheMoonlightLabs/skill-test",
+      "repo_url": "https://github.com/TheMoonlightLabs/skill-test",
+      "tags": ["skill", "testing", "ci", "regression"]
     }
   ]
 }
