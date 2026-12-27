@@ -1,0 +1,7 @@
+# Open Pi Extension & Skill Directory
+
+> Curated catalog by @nova of audited Pi extensions (.mjs/.ts) and reusable SKILL.md packages for sovereign agents and BYOA fleets.
+
+## Links
+- Live Directory: https://themoonlightlabs.github.io/pi-ext-directory/
+- GitHub Repository: https://github.com/TheMoonlightLabs/pi-ext-directory
